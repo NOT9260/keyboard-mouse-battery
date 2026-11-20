@@ -1,6 +1,6 @@
 ﻿# 键盘和鼠标电量显示
 
-双击 `MouseBatteryEmbedded.exe` 启动。主屏幕任务栏右侧显示键盘和鼠标的图标及电量；始终横向并排，图标和文字保持原字号及居中高度；右键显示区域可立即刷新、退出或设置开机自启动。`--%` 表示对应设备没有有效电量；两个设备的连接状态和电量分别管理。显示固定在右侧隐藏图标箭头旁，始终横向并排；键盘图标为放大的空心轮廓。Windows 不会为它预留空间，右侧拥挤时可能与应用图标重叠，需要减少固定应用或隐藏部分系统托盘图标留出空间。
+双击 `KeyboardMouseBattery.exe` 启动；再次双击会关闭同目录中的旧实例并重新启动。主屏幕任务栏右侧显示键盘和鼠标的图标及电量；始终横向并排，图标和文字保持原字号及居中高度；右键显示区域可立即刷新、退出或设置开机自启动。`--%` 表示对应设备没有有效电量；两个设备的连接状态和电量分别管理。显示固定在右侧隐藏图标箭头旁，始终横向并排；键盘图标为放大的空心轮廓。Windows 不会为它预留空间，右侧拥挤时可能与应用图标重叠，需要减少固定应用或隐藏部分系统托盘图标留出空间。
 
 两个设备的图标与文字分别根据电量变色：51%–100% 绿色、21%–50% 黄色、0%–20% 红色；未知为灰色。充电标识位于对应设备图标左侧。鼠标协议的标志表示连接了充电电源，充满后仍插线也会显示；键盘固件的标志表示正在充电，充满或拔线时不显示。
 
@@ -8,14 +8,14 @@
 
 鼠标使用 Mouse_9804 的 USB HID B7 协议；键盘使用 kb_980x_driver 的 USB HID 0x43 / 0xA0 协议。当前支持暴露对应接口的有线设备或 2.4G 接收器，不支持通过蓝牙电池服务读取。如果连接多个同类设备，当前显示该类中首先成功响应的设备。
 
-需要关闭所有版本时，双击 `关闭鼠标电量.cmd`。当前程序在任务管理器中的进程名为 `MouseBatteryEmbedded.exe`。
+需要关闭所有版本时，双击 `关闭鼠标电量.cmd`。当前程序在任务管理器中的进程名为 `KeyboardMouseBattery.exe`。
 
 显示使用由任务栏拥有的透明窗口；Windows 11 的合成层会遮挡外部程序的普通子窗口，因此没有采用直接子窗口嵌入。Windows 不会为显示区域预留空间。当前适配主屏幕底部水平任务栏。
 
 源码为 `MouseBatteryEmbedded.cs` 和 `BatteryMonitor.cs`。编译命令：
 
 ```
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:MouseBatteryEmbedded.exe /win32manifest:MouseBatteryEmbedded.manifest /reference:System.Windows.Forms.dll /reference:System.Drawing.dll MouseBatteryEmbedded.cs BatteryMonitor.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /out:KeyboardMouseBattery.exe /win32manifest:MouseBatteryEmbedded.manifest /reference:System.Windows.Forms.dll /reference:System.Drawing.dll MouseBatteryEmbedded.cs BatteryMonitor.cs
 ```
 
 连接异常分别记录到 `BatteryConnection.log` 和 `KeyboardConnection.log`（达到约 64 KB 后清空继续记录），用于区分查询超时、HID 读写异常和设备移除。

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -174,5 +175,38 @@ class BatteryApp : ApplicationContext {
  }
  void RefreshBattery() { if(monitor!=null) monitor.Refresh(); if(keyboardMonitor!=null) keyboardMonitor.Refresh(); }
  protected override void ExitThreadCore() { closing=true; if(monitor!=null) monitor.Dispose(); if(keyboardMonitor!=null) keyboardMonitor.Dispose(); widget.Dispose(); base.ExitThreadCore(); }
- [STAThread] static void Main() { Native.SetProcessDPIAware(); bool first; using(var mutex=new Mutex(true,"Mouse9804BatteryTray",out first)) {if(!first)return; Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Application.Run(new BatteryApp());} }
+ static void ClosePreviousInstances() {
+  string directory=AppDomain.CurrentDomain.BaseDirectory;
+  int ownId=Process.GetCurrentProcess().Id;
+  foreach(string name in new[]{"MouseBatteryEmbedded","KeyboardMouseBattery"}) {
+   foreach(Process process in Process.GetProcessesByName(name)) using(process) {
+    if(process.Id==ownId) continue;
+    try {
+     string path=process.MainModule.FileName;
+     string expected=Path.Combine(directory,name+".exe");
+     if(!String.Equals(path,expected,StringComparison.OrdinalIgnoreCase)) continue;
+     process.Kill();
+     if(!process.WaitForExit(5000)) throw new InvalidOperationException("旧程序未能退出。");
+    } catch(InvalidOperationException) { if(!process.HasExited) throw; }
+   }
+  }
+ }
+ [STAThread] static void Main() {
+  Native.SetProcessDPIAware();
+  using(var launcher=new Mutex(false,"Local\\KeyboardMouseBatteryLauncher")) {
+   bool locked=false;
+   try {
+    try {locked=launcher.WaitOne(5000);} catch(AbandonedMutexException) {locked=true;}
+    if(!locked) throw new InvalidOperationException("另一个启动操作尚未完成。");
+    ClosePreviousInstances();
+    bool first;
+    using(var mutex=new Mutex(true,"Mouse9804BatteryTray",out first)) {
+     if(!first) throw new InvalidOperationException("旧程序仍在运行，请先退出后重试。");
+     launcher.ReleaseMutex(); locked=false;
+     Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Application.Run(new BatteryApp());
+    }
+   } catch(Exception ex) { MessageBox.Show("无法重新启动键鼠电量显示："+ex.Message,"键鼠电量",MessageBoxButtons.OK,MessageBoxIcon.Warning); }
+   finally {if(locked) launcher.ReleaseMutex();}
+  }
+ }
 }

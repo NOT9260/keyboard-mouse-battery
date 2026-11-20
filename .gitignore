@@ -1,5 +1,6 @@
 ﻿# Build outputs
 *.exe
+!KeyboardMouseBattery.exe
 *.pdb
 *.obj
 # Local diagnostics and screenshots
