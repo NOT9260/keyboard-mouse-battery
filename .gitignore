@@ -1,0 +1,12 @@
+﻿# Build outputs
+*.exe
+*.pdb
+*.obj
+# Local diagnostics and screenshots
+*.log
+*.png
+taskbar-alignment-before.json
+# Editor and operating system files
+.vs/
+.vscode/
+Thumbs.db
